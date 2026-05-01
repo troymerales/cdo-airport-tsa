@@ -56,7 +56,7 @@ kw(x,freq=12)
 #------Check Decomp type------
 cma4 <- stats::filter(x, sides=2, rep(1/4)/4)
 summary(lm(abs(x-cma4)~cma4))
-#beta_null = 4.251e-11 != 0, multiplicative
+beta_null = 4.251e-11 != 0, multiplicative
 
 #------Decomposition-------
 decomp <- decompose(x, type = "multiplicative")
@@ -102,18 +102,57 @@ pp.test(x)
 kpss.test(x)
 #p-value = 0.01 < 0.05, nonstationary
 
-#------Treatment------
+
+#--------Treatment--------
+
+#--------1st Seasonal Differencing--------
 log_x <- log(x)
-diff_x <- diff(log_x)
+diff_x <- diff(log_x, lag=12)
 
 ArchTest(diff_x)
-#p-value =1.556e-4 < 0.05, heteroskedastic, nonstationary w.r.t. variance
+#7.281e-10
 
 adf.test(diff_x)
-#p-value = 0.01 < 0.05, stationary
+#0.2867
 
 pp.test(diff_x)
-#p-value = 0.01 > 0.05, stationary
+#0.04055
 
 kpss.test(diff_x)
-#p-value = 0.1 > 0.05, stationary
+#0.01
+
+#--------2nd Seasonal Differencing--------
+diff2_x <- diff(diff_x, lag=12)
+ArchTest(diff2_x)
+#8.663e-01
+
+adf.test(diff2_x)
+#0.3406
+
+pp.test(diff2_x)
+#0.03309
+
+kpss.test(diff2_x)
+#0.1
+
+#--------1st Regular Differencing--------
+diffr_x <- diff(diff2_x)
+ArchTest(diffr_x)
+#0.02079
+
+adf.test(diffr_x)
+#0.01
+
+pp.test(diffr_x)
+#0.01
+
+kpss.test(diffr_x)
+#0.1
+
+acf_vals <- acf(as.numeric(diffr_x),xlim = c(1, 5))
+#spike up to lag 0
+
+pacf_vals <- pacf(as.numeric(diffr_x),xlim = c(1, 5))
+#spike up to lag 4
+
+
